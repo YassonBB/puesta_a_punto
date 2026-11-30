@@ -15,19 +15,33 @@ block content
     
     // BANDEJA DE CHAT
     div(style="width: 70%;")
+      // 1. DESPLEGABLE DE FILTROS
+      form(action="/mensajes" method="GET" style="margin-bottom: 10px;")
+        label(for="filtro" style="margin-right: 8px;") Filtrar:
+        select(name="filtro" id="filtro" onchange="this.form.submit()" style="padding: 5px;")
+          option(value="todos" selected=(filtro === 'todos')) Todos los mensajes
+          option(value="grupo" selected=(filtro === 'grupo')) Solo mensajes de grupo
+          option(value="privados" selected=(filtro === 'privados')) Solo privados
+          option(value="enviados" selected=(filtro === 'enviados')) Enviados por mí
+
       div(style="border: 1px solid #ccc; height: 300px; overflow-y: auto; padding: 10px; margin-bottom: 10px; background: #f9f9f9;")
         if mensajes && mensajes.length > 0
           each msg in mensajes
             div(style=msg.emisor_id === mi_id ? "text-align: right; margin-bottom: 10px;" : "text-align: left; margin-bottom: 10px;")
+              // 2. DISTINGUIR MENSAJES DE GRUPO
+              if msg.grupo_id
+                span(style="font-size: 0.8em; background: #e0e0e0; padding: 2px 5px; border-radius: 3px; margin-right: 5px;") Grupo
               strong(style=msg.emisor_id === mi_id ? "color: blue;" : "color: green;")= (msg.emisor_id === mi_id ? 'Yo' : msg.emisor_nombre) + ': '
               span= msg.contenido
         else
-          p No hay mensajes en el grupo.
+          p No hay mensajes para este filtro.
 
       // FORMULARIO DE ENVÍO
       form(action="/mensajes" method="POST")
         select(name="receptor_id" required style="margin-right:10px; padding: 5px;")
           option(value="") Selecciona destinatario...
+          // 3. OPCIÓN DE ENVÍO AL GRUPO
+          option(value="grupo") 📢 Todo el grupo
           each u in usuarios
             if u.id !== mi_id
               option(value=u.id)= u.nombre

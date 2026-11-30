@@ -55,13 +55,16 @@ const db = new sqlite3.Database('./database.db', (err) => {
         )`);
 
         db.run(`CREATE TABLE IF NOT EXISTS mensajes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            contenido TEXT NOT NULL,
-            emisor_id INTEGER,
-            receptor_id INTEGER,
-            FOREIGN KEY(emisor_id) REFERENCES usuarios(id),
-            FOREIGN KEY(receptor_id) REFERENCES usuarios(id)
-        )`, () => {
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    contenido TEXT NOT NULL,
+    emisor_id INTEGER NOT NULL,
+    receptor_id INTEGER,
+    grupo_id INTEGER,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(emisor_id) REFERENCES usuarios(id),
+    FOREIGN KEY(receptor_id) REFERENCES usuarios(id),
+    FOREIGN KEY(grupo_id) REFERENCES grupos(id)
+)`, () => {
             console.log('Esquema de tablas verificado/creado.');
             
             // Inyectar datos SÓLO si la tabla usuarios está vacía
